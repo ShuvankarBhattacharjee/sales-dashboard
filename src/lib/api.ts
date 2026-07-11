@@ -21,12 +21,6 @@ export interface OrderDataResponse extends ApiBaseResponse {
  * Make a POST request to the Google Apps Script endpoint
  */
 async function fetchScript(action: string, payload: any = {}): Promise<any> {
-  if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
-    // For development before the script is ready, we will mock the responses
-    console.warn('API URL is not set. Using mock responses.');
-    return mockBackend(action, payload);
-  }
-
   try {
     const response = await fetch(SCRIPT_URL, {
       method: 'POST',
@@ -61,30 +55,3 @@ export async function submitOrder(orderData: any, username: string, paymentMetho
 export async function getPastOrders(username: string): Promise<OrderDataResponse> {
   return fetchScript('getOrders', { username });
 }
-
-// --- Mock Backend (Until User Deploys Google Script) ---
-const mockBackend = async (action: string, payload: any): Promise<any> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      if (action === 'login') {
-        if (payload.username && payload.password) {
-          resolve({ success: true, user: { username: payload.username } });
-        } else {
-          resolve({ success: false, message: 'Invalid credentials.' });
-        }
-      } 
-      else if (action === 'submitOrder') {
-        resolve({ success: true, message: 'Order submitted to mock backend.' });
-      } 
-      else if (action === 'getOrders') {
-        resolve({
-          success: true,
-          orders: [
-            { id: 'ORD-1234', date: new Date().toLocaleDateString(), type: 'Oyster Mushroom', quantity: '500 gm', packets: 2, total: 220 },
-            { id: 'ORD-1235', date: new Date().toLocaleDateString(), type: 'Button Mushroom', quantity: '200 gm', packets: 1, total: 75 }
-          ]
-        });
-      }
-    }, 1500); // simulate network delay
-  });
-};
